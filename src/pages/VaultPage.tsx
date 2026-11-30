@@ -52,10 +52,10 @@ export const VaultPage: React.FC = () => {
               Already have a Vault?
             </p>
             <Link
-              to="/vault/login"
+              to="/vault/app"
               className="w-full bg-[#E54827] hover:bg-[#C22E14] text-white font-extrabold py-4 rounded-2xl text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition-all shadow-md cursor-pointer text-center"
             >
-              <Key className="w-4 h-4" /> LOG MY SAVINGS
+              <Key className="w-4 h-4" /> OPEN MY VAULT
             </Link>
           </div>
 

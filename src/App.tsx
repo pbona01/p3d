@@ -1,5 +1,5 @@
 import React from 'react';
-import { Routes, Route, Navigate } from 'react-router-dom';
+import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { CartProvider } from './context/CartContext';
 import { Header } from './components/common/Header';
 import { Footer } from './components/common/Footer';
@@ -17,6 +17,7 @@ import { VaultLoginPage } from './pages/VaultLoginPage';
 import { VaultSetupPreviewPage } from './pages/VaultSetupPreviewPage';
 import { VaultDashboardPreviewPage } from './pages/VaultDashboardPreviewPage';
 import { VaultHistoryPreviewPage } from './pages/VaultHistoryPreviewPage';
+import { AplundVaultApp } from './pages/AplundVaultApp';
 import { OurWorkPage } from './pages/OurWorkPage';
 import { AboutPage } from './pages/AboutPage';
 import { TestimonialsPage } from './pages/TestimonialsPage';
@@ -24,12 +25,14 @@ import { ContactPage } from './pages/ContactPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 
 export function App() {
+  const location = useLocation();
+  const isVaultApp = location.pathname.startsWith('/vault/app');
   return (
     <CartProvider>
       <ScrollToTop />
       <div className="min-h-screen bg-[#FAF9F6] text-[#18181B] flex flex-col font-sans antialiased">
-        <Header />
-        <CartDrawer />
+        {!isVaultApp && <Header />}
+        {!isVaultApp && <CartDrawer />}
         <main className="flex-1">
           <Routes>
             <Route path="/" element={<Home />} />
@@ -44,6 +47,7 @@ export function App() {
             <Route path="/cart" element={<CartPage />} />
             <Route path="/checkout" element={<CheckoutPage />} />
             <Route path="/vault" element={<VaultPage />} />
+            <Route path="/vault/app/*" element={<AplundVaultApp />} />
             <Route path="/vault/login" element={<VaultLoginPage />} />
             <Route path="/vault/setup-preview" element={<VaultSetupPreviewPage />} />
             <Route path="/vault/dashboard-preview" element={<VaultDashboardPreviewPage />} />
@@ -56,7 +60,7 @@ export function App() {
             <Route path="*" element={<NotFoundPage />} />
           </Routes>
         </main>
-        <Footer />
+        {!isVaultApp && <Footer />}
       </div>
     </CartProvider>
   );

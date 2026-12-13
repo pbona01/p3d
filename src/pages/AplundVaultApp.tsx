@@ -2,6 +2,8 @@ import React, { useEffect, useMemo, useState, type CSSProperties } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import './AplundVaultApp.css';
+import { supabase } from '../lib/supabase';
+import { ConnectedVaultApp } from './ConnectedVaultApp';
 import {
   ArrowDownLeft, ArrowUpRight, Bell, ChevronRight, CircleHelp, History,
   Home, LockKeyhole, Menu, MoreHorizontal, Plus, QrCode, Settings,
@@ -140,7 +142,7 @@ function GoalComposer({ open, onClose, onCreate }: { open: boolean; onClose: () 
   return <AnimatePresence>{open && <><motion.button className="av-scrim" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} aria-label="Close new goal" onClick={onClose} /><motion.section className="av-sheet av-goal-sheet" initial={{ y: '105%' }} animate={{ y: 0 }} exit={{ y: '105%' }} transition={{ type: 'spring', damping: 28, stiffness: 260 }}><header><div><span className="av-kicker">NEW SAVINGS GOAL</span><h2>Make it feel real</h2></div><button className="av-round-button" onClick={onClose} aria-label="Close"><X /></button></header><div className="av-sheet-body"><div className="av-goal-icons">{['💻', '✈️', '🏠', '🎓', '🛡️', '💍'].map(icon => <button key={icon} onClick={() => setName(icon === '💻' ? 'New laptop' : icon === '✈️' ? 'Travel fund' : icon === '🏠' ? 'Rent fund' : icon === '🎓' ? 'School fees' : icon === '🛡️' ? 'Emergency fund' : 'Wedding fund')}>{icon}</button>)}</div><div className="av-sheet-fields"><label>Goal name<input value={name} onChange={event => setName(event.target.value)} /></label><label>Target amount<input inputMode="numeric" value={target} onChange={event => setTarget(Number(event.target.value.replace(/\D/g, '')))} /></label><label>Target date<input value={date} onChange={event => setDate(event.target.value)} /></label></div></div><footer><button className="av-primary" disabled={!name.trim() || !target} onClick={() => { onCreate({ id: `${Date.now()}`, name: name.trim(), icon: '✦', saved: 0, target, due: date }); onClose(); }}>Create goal</button><p><Target /> You can change your pace anytime.</p></footer></motion.section></>}</AnimatePresence>;
 }
 
-export function AplundVaultApp() {
+function PreviewVaultApp() {
   const location = useLocation(); const [vaults, setVaults] = useState(() => loadLocal('aplund_vault_preview_vaults', seedVaults)); const [goals, setGoals] = useState(() => loadLocal('aplund_vault_preview_goals', seedGoals)); const [entries, setEntries] = useState(() => loadLocal('aplund_vault_preview_entries', seedEntries)); const [showAdd, setShowAdd] = useState(false); const [showGoal, setShowGoal] = useState(false); const path = location.pathname.replace('/vault/app', '') || '/';
   useEffect(() => { localStorage.setItem('aplund_vault_preview_vaults', JSON.stringify(vaults)); }, [vaults]);
   useEffect(() => { localStorage.setItem('aplund_vault_preview_goals', JSON.stringify(goals)); }, [goals]);
@@ -152,4 +154,8 @@ export function AplundVaultApp() {
   const content = path === '/vaults' ? <Vaults vaults={vaults} /> : path === '/goals' ? <Goals goals={goals} onCreate={() => setShowGoal(true)} /> : path === '/activity' ? <Activity entries={entries} /> : path === '/profile' ? <Profile /> : path === '/connect' ? <ConnectBox /> : path.startsWith('/vaults/') ? <VaultDetail vault={selectedVault} onAdd={() => setShowAdd(true)} onRename={renameVault} /> : <Dashboard vaults={vaults} goals={goals} entries={entries} onAdd={() => setShowAdd(true)} onGoal={() => setShowGoal(true)} />;
   if (path === '/connect') return content;
   return <div className="aplund-vault"><aside className="av-sidebar"><Brand /><nav>{navigation.map(item => { const Icon = item.icon; return <NavLink end={item.end} key={item.to} to={item.to}><Icon /><span>{item.label}</span></NavLink>; })}</nav><div className="av-sidebar-user"><span>AB</span><div><b>Aisha Bello</b><small>Aplund Vault</small></div><MoreHorizontal /></div></aside><header className="av-mobile-top"><Brand /><Link to="/" aria-label="Back to Aplund">Aplund</Link></header><main><AnimatePresence mode="wait"><motion.div className="av-route" key={path} initial={{ opacity: 0, y: 12, filter: 'blur(5px)' }} animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }} exit={{ opacity: 0, y: -7, filter: 'blur(3px)' }} transition={{ duration: .3, ease: 'easeOut' }}>{content}</motion.div></AnimatePresence></main><nav className="av-mobile-nav">{navigation.slice(0, 2).map(item => { const Icon = item.icon; return <NavLink end={item.end} key={item.to} to={item.to}><Icon /><span>{item.label}</span></NavLink>; })}<button onClick={() => setShowAdd(true)} aria-label="Add savings"><Plus /></button>{navigation.slice(2).map(item => { const Icon = item.icon; return <NavLink key={item.to} to={item.to}><Icon /><span>{item.label}</span></NavLink>; })}</nav><AddSavings open={showAdd} onClose={() => setShowAdd(false)} vaults={vaults} goals={goals} onRecord={recordSavings} /><GoalComposer open={showGoal} onClose={() => setShowGoal(false)} onCreate={createGoal} /></div>;
+}
+
+export function AplundVaultApp() {
+  return supabase ? <ConnectedVaultApp /> : <PreviewVaultApp />;
 }

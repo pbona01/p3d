@@ -1,3 +1,4 @@
+/// <reference types="vite/client" />
 import React, { lazy, Suspense } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
@@ -14,10 +15,6 @@ import { ProductDetail } from './pages/ProductDetail';
 import { CartPage } from './pages/CartPage';
 import { CheckoutPage } from './pages/CheckoutPage';
 import { VaultPage } from './pages/VaultPage';
-import { VaultLoginPage } from './pages/VaultLoginPage';
-import { VaultSetupPreviewPage } from './pages/VaultSetupPreviewPage';
-import { VaultDashboardPreviewPage } from './pages/VaultDashboardPreviewPage';
-import { VaultHistoryPreviewPage } from './pages/VaultHistoryPreviewPage';
 const AplundVaultApp = lazy(() => import('./pages/AplundVaultApp').then(({ AplundVaultApp }) => ({ default: AplundVaultApp })));
 import { OurWorkPage } from './pages/OurWorkPage';
 import { AboutPage } from './pages/AboutPage';
@@ -44,10 +41,10 @@ export function App() {
       <Route path="/checkout" element={<CheckoutPage />} />
       <Route path="/vault" element={<VaultPage />} />
       <Route path="/vault/app/*" element={<Suspense fallback={<div className="min-h-screen bg-[#F5F8F5]" />}><AplundVaultApp /></Suspense>} />
-      <Route path="/vault/login" element={<VaultLoginPage />} />
-      <Route path="/vault/setup-preview" element={<VaultSetupPreviewPage />} />
-      <Route path="/vault/dashboard-preview" element={<VaultDashboardPreviewPage />} />
-      <Route path="/vault/history-preview" element={<VaultHistoryPreviewPage />} />
+      <Route path="/vault/login" element={<Navigate to="/vault/app" replace />} />
+      <Route path="/vault/setup-preview" element={<Navigate to="/vault/app" replace />} />
+      <Route path="/vault/dashboard-preview" element={<Navigate to="/vault/app" replace />} />
+      <Route path="/vault/history-preview" element={<Navigate to="/vault/app" replace />} />
       <Route path="/our-work" element={<OurWorkPage />} />
       <Route path="/about" element={<AboutPage />} />
       <Route path="/testimonials" element={<TestimonialsPage />} />

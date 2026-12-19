@@ -1,27 +1,45 @@
-# Aplund Vault launch setup
+# Aplund Vault launch
 
-The storefront is deployed separately from the Vault database. The connected Vault is enabled when the two browser-safe environment variables below are present at build time. Until then, `/vault/app` remains a local preview.
+The Vault now uses Supabase accounts and database records only. `/vault/app/admin` is the box administration screen; only a user listed in `public.vault_admins` can use it. The storefront checkout still prepares a WhatsApp order and does not process a payment or store an order. A read-only API check of the supplied Supabase project returned `PGRST205` for `public.vault_boxes`: the base Vault schema is not installed there yet.
 
-1. In the Supabase project `vufyyfnityeysecbmgfr`, open SQL Editor and run [`supabase/migrations/20261213_vault.sql`](supabase/migrations/20261213_vault.sql) once. Do this before enabling the connected Vault on Vercel.
-2. In Supabase Authentication, enable email/password sign-in and decide whether email confirmation is required. Set Site URL to `https://aplund.vercel.app` and add `https://aplund.vercel.app/**` and `http://localhost:3000/**` to redirect URLs.
-3. Sign up for the account that will manage boxes. In the SQL Editor, assign that specific authenticated user as admin with:
+## Before publishing
+
+1. In the Supabase project `vufyyfnityeysecbmgfr`, apply these SQL files **in order** using the SQL Editor, checking that each completes before the next:
+   - `supabase/migrations/20261213_vault.sql` (only if it has not already run)
+   - `supabase/migrations/20261215_vault_integrity.sql`
+   - `supabase/migrations/20261216_vault_admin.sql`
+
+   The second file provides duplicate save protection and accurate totals. The third adds admin inventory, batch QR generation, and an unused-label disable action. Keep a database backup before migration. These migrations have been reviewed locally but have not been run against the project in this workspace.
+
+2. In Supabase Authentication, enable email/password sign-in. Decide whether email confirmation is required, verify outbound email delivery, set Site URL to the final Aplund domain, and allow the final domain plus `/vault/app?recovery=1` as redirect targets. Include your local development URL only for development.
+
+3. Create the actual admin account through `/vault/app`, confirm its email if required, and then use SQL Editor to grant admin to that exact account:
 
    ```sql
    insert into public.vault_admins (user_id)
-   select id from auth.users where email = 'YOUR_ADMIN_EMAIL'
+   select id from auth.users where email = 'ADMIN_EMAIL_HERE'
    on conflict do nothing;
    ```
 
-   Replace the email with the actual account. Never grant admin based on a user-editable profile field.
-4. In the Vercel project for `pbona01/p3d`, add these environment variables for Production (and Preview if desired), then redeploy:
+   Replace the placeholder. Confirm the `select` found one user. Admin rights are checked again inside every admin database function.
+
+4. Set these browser-safe variables in the Vercel project for `pbona01/p3d`, then redeploy:
 
    ```text
    VITE_SUPABASE_URL=https://vufyyfnityeysecbmgfr.supabase.co
-   VITE_SUPABASE_PUBLISHABLE_KEY=<the project's sb_publishable key>
+   VITE_SUPABASE_PUBLISHABLE_KEY=<project publishable key>
    ```
 
-   The publishable key is browser-safe only because the database uses Row Level Security. Never put a `sb_secret` or `service_role` key in a `VITE_` variable or in this repository.
-5. Sign in at `/vault/app`, then open `/vault/app/admin` with the admin account. Generate a box QR, print and attach it to one physical box. The code in the URL is a one-time claim token. Do not publish unused codes or reuse labels.
-6. Test with a separate customer account: scan the QR, claim the box, add a goal and a savings record, reload, sign out and back in, then confirm that a second customer cannot view the box or activity. Test on a phone and desktop before handing out printed labels.
+   Never put a secret or service-role key in a `VITE_` variable. If either variable is missing, the Vault shows a setup-unavailable message and exposes no sample data.
 
-The site records cash the customer says they placed in the physical box. It does not detect physical cash or process deposits. Checkout still sends a prepared WhatsApp order; it is not a payment gateway or stored order system.
+5. Sign in as admin at `/vault/app`, open **Profile → Open box admin** or visit `/vault/app/admin`, choose a capacity and number of boxes, then generate and print the labels. Each printed QR opens `/vault/app/connect?box=<one-time token>`. Attach each label to one physical box. Unused labels can be reprinted or disabled from the admin inventory. Claimed boxes remain visible in inventory, but their tokens are no longer returned to the browser.
+
+## Required live acceptance check
+
+- With a separate customer account, scan and claim one test box, add a goal and a savings record, reload, and sign out and back in. Check the recorded total and history.
+- Try the same box QR with a second account. It must be rejected. Confirm that account cannot see the first account's boxes, goals, or entries.
+- Disable a different unused box in admin and confirm its QR cannot be claimed.
+- Verify recovery email and password reset.
+- Check the signed-in dashboard, add-savings sheet, goals, history, profile, and admin print preview on a narrow phone, tablet, and desktop.
+
+The site records amounts users say they put in a physical box. It cannot detect or verify the cash in the box. The live acceptance check needs real Supabase access and accounts; it has not been completed locally.

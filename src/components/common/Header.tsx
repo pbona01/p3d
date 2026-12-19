@@ -16,13 +16,13 @@ export const Header: React.FC = () => {
   return (
     <>
       <header className="sticky top-0 z-40 bg-[#FAF9F6]/90 backdrop-blur-md border-b border-[#E4E4E7] px-4 md:px-8 py-3.5 transition-all">
-        <div className="max-w-7xl mx-auto flex items-center justify-between gap-4">
+        <div className="max-w-7xl mx-auto flex items-center justify-between gap-2 sm:gap-4">
           
           {/* Brand Logo */}
           <Link
             to="/"
             onClick={closeMenu}
-            className="flex items-center gap-3 z-50 group cursor-pointer"
+            className="flex items-center gap-2 sm:gap-3 z-50 group cursor-pointer shrink-0"
           >
             <img
               src="https://i.postimg.cc/c19q2DWJ/file.jpg"
@@ -32,7 +32,7 @@ export const Header: React.FC = () => {
               loading="lazy"
               decoding="async"
             />
-            <span className="font-sans font-black text-xl tracking-tight text-[#18181B] group-hover:text-[#E54827] transition-colors">
+            <span className="font-sans font-black text-lg sm:text-xl tracking-tight text-[#18181B] group-hover:text-[#E54827] transition-colors">
               APLUND
             </span>
           </Link>
@@ -96,14 +96,15 @@ export const Header: React.FC = () => {
           </nav>
 
           {/* Right Header Controls */}
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-1 sm:gap-3 shrink-0">
             {/* MY VAULT / LOG SAVINGS Action Link */}
             <Link
               to="/vault"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-[11px] font-extrabold uppercase tracking-wider bg-[#FEF2F0] text-[#E54827] border border-[#E54827]/30 hover:bg-[#E54827] hover:text-white rounded-full transition-all shadow-sm cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-2 sm:px-3 py-1.5 text-[11px] font-extrabold uppercase tracking-wider bg-[#FEF2F0] text-[#E54827] border border-[#E54827]/30 hover:bg-[#E54827] hover:text-white rounded-full transition-all shadow-sm cursor-pointer"
               title="Open My Vault Companion"
+              aria-label="Open My Vault"
             >
-              <KeyRound className="w-3.5 h-3.5" /> MY VAULT
+              <KeyRound className="w-3.5 h-3.5" /><span className="hidden min-[361px]:inline">MY VAULT</span>
             </Link>
 
             {/* Search Trigger */}

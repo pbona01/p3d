@@ -1,6 +1,6 @@
 # Aplund Vault launch
 
-The Vault now uses Supabase accounts and database records only. `/vault/app/admin` is the box administration screen; only a user listed in `public.vault_admins` can use it. The storefront checkout still prepares a WhatsApp order and does not process a payment or store an order. A read-only API check of the supplied Supabase project returned `PGRST205` for `public.vault_boxes`: the base Vault schema is not installed there yet.
+The Vault uses Supabase accounts and database records only. `/vault/app/admin` is the box administration screen; only a user listed in `public.vault_admins` can use it. The storefront checkout still prepares a WhatsApp order and does not process a payment or store an order. A later read-only API check confirmed `public.vault_boxes` and `vault_totals()` now exist; authenticated flows still need live acceptance testing.
 
 ## Before publishing
 
@@ -23,14 +23,14 @@ The Vault now uses Supabase accounts and database records only. `/vault/app/admi
 
    Replace the placeholder. Confirm the `select` found one user. Admin rights are checked again inside every admin database function.
 
-4. Set these browser-safe variables in the Vercel project for `pbona01/p3d`, then redeploy:
+4. The public Supabase URL and publishable key are built into the Vault client, so the connected app can open on Vercel without project environment variables. To target a different Supabase project, set these browser-safe variables in Vercel and redeploy:
 
    ```text
    VITE_SUPABASE_URL=https://vufyyfnityeysecbmgfr.supabase.co
    VITE_SUPABASE_PUBLISHABLE_KEY=<project publishable key>
    ```
 
-   Never put a secret or service-role key in a `VITE_` variable. If either variable is missing, the Vault shows a setup-unavailable message and exposes no sample data.
+   Never put a secret or service-role key in a `VITE_` variable or in client code.
 
 5. Sign in as admin at `/vault/app`, open **Profile → Open box admin** or visit `/vault/app/admin`, choose a capacity and number of boxes, then generate and print the labels. Each printed QR opens `/vault/app/connect?box=<one-time token>`. Attach each label to one physical box. Unused labels can be reprinted or disabled from the admin inventory. Claimed boxes remain visible in inventory, but their tokens are no longer returned to the browser.
 

@@ -11,7 +11,18 @@ The Vault uses Supabase accounts and database records only. `/vault/app/admin` i
 
    The second file provides duplicate save protection and accurate totals. The third adds admin inventory, batch QR generation, and an unused-label disable action. Keep a database backup before migration. The complete schema has not yet been tested with authenticated customer and admin accounts in this workspace.
 
-2. In Supabase **Authentication → Emails → SMTP Settings**, enable custom SMTP using a verified sending domain and the provider's host, port, username, password, From address, and sender name. Keep the SMTP password in Supabase settings only. Send a test confirmation and password-reset email to an inbox you control. The public Auth settings currently show email signup enabled and email confirmation required; they do not reveal whether custom SMTP is configured.
+2. In Resend, verify a sending domain you control by adding the DNS records Resend provides, then create a sending API key. In Supabase **Authentication → Emails → SMTP Settings**, enable custom SMTP with:
+
+   | Field | Value |
+   | --- | --- |
+   | Host | `smtp.resend.com` |
+   | Port | `465` |
+   | Username | `resend` |
+   | Password | Resend API key (enter only in Supabase) |
+   | Sender email | `vault@YOUR_VERIFIED_DOMAIN` |
+   | Sender name | `Aplund Vault` |
+
+   Replace the sender domain with the one verified in Resend. Send a test confirmation and password-reset email to an inbox you control, and check Resend delivery logs. The public Auth settings currently show email signup enabled and email confirmation required; they do not reveal whether custom SMTP is configured.
 
 3. In **Authentication → URL Configuration**, set Site URL to the final Aplund origin. Add `https://YOUR_LIVE_DOMAIN/vault/app` and `https://YOUR_LIVE_DOMAIN/vault/app?recovery=1` to Redirect URLs. The app now explicitly requests those destinations for confirmation and recovery. Verify both links return to the Vault after opening the emails.
 

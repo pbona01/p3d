@@ -19,7 +19,7 @@ function AuthGate() {
   const submit = async (event: FormEvent) => {
     event.preventDefault(); if (!supabase) return; setBusy(true); setMessage('');
     try {
-      const result = mode === 'signIn' ? await supabase.auth.signInWithPassword({ email, password }) : mode === 'signUp' ? await supabase.auth.signUp({ email, password }) : await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${window.location.origin}/vault/app?recovery=1` });
+      const result = mode === 'signIn' ? await supabase.auth.signInWithPassword({ email, password }) : mode === 'signUp' ? await supabase.auth.signUp({ email, password, options: { emailRedirectTo: `${window.location.origin}/vault/app` } }) : await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${window.location.origin}/vault/app?recovery=1` });
       setMessage(result.error?.message || (mode === 'signUp' ? 'Check your email to confirm your account, then sign in.' : mode === 'reset' ? 'If this address has an account, check your email for a recovery link.' : ''));
     } catch { setMessage('Unable to connect. Check your connection and try again.'); }
     finally { setBusy(false); }

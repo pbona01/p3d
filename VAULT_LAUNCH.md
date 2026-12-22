@@ -4,16 +4,18 @@ The Vault uses Supabase accounts and database records only. `/vault/app/admin` i
 
 ## Before publishing
 
-1. In the Supabase project `vufyyfnityeysecbmgfr`, apply these SQL files **in order** using the SQL Editor, checking that each completes before the next:
+1. The live project now exposes `public.vault_boxes` and `vault_totals()`. If the full consolidated SQL from the launch handoff was applied successfully, **do not rerun the initial migration**. For a fresh project only, apply these files in order:
    - `supabase/migrations/20261213_vault.sql` (only if it has not already run)
    - `supabase/migrations/20261215_vault_integrity.sql`
    - `supabase/migrations/20261216_vault_admin.sql`
 
-   The second file provides duplicate save protection and accurate totals. The third adds admin inventory, batch QR generation, and an unused-label disable action. Keep a database backup before migration. These migrations have been reviewed locally but have not been run against the project in this workspace.
+   The second file provides duplicate save protection and accurate totals. The third adds admin inventory, batch QR generation, and an unused-label disable action. Keep a database backup before migration. The complete schema has not yet been tested with authenticated customer and admin accounts in this workspace.
 
-2. In Supabase Authentication, enable email/password sign-in. Decide whether email confirmation is required, verify outbound email delivery, set Site URL to the final Aplund domain, and allow the final domain plus `/vault/app?recovery=1` as redirect targets. Include your local development URL only for development.
+2. In Supabase **Authentication → Emails → SMTP Settings**, enable custom SMTP using a verified sending domain and the provider's host, port, username, password, From address, and sender name. Keep the SMTP password in Supabase settings only. Send a test confirmation and password-reset email to an inbox you control. The public Auth settings currently show email signup enabled and email confirmation required; they do not reveal whether custom SMTP is configured.
 
-3. Create the actual admin account through `/vault/app`, confirm its email if required, and then use SQL Editor to grant admin to that exact account:
+3. In **Authentication → URL Configuration**, set Site URL to the final Aplund origin. Add `https://YOUR_LIVE_DOMAIN/vault/app` and `https://YOUR_LIVE_DOMAIN/vault/app?recovery=1` to Redirect URLs. The app now explicitly requests those destinations for confirmation and recovery. Verify both links return to the Vault after opening the emails.
+
+4. Create the actual admin account through `/vault/app`, confirm its email, and then use SQL Editor to grant admin to that exact account:
 
    ```sql
    insert into public.vault_admins (user_id)
@@ -23,7 +25,7 @@ The Vault uses Supabase accounts and database records only. `/vault/app/admin` i
 
    Replace the placeholder. Confirm the `select` found one user. Admin rights are checked again inside every admin database function.
 
-4. The public Supabase URL and publishable key are built into the Vault client, so the connected app can open on Vercel without project environment variables. To target a different Supabase project, set these browser-safe variables in Vercel and redeploy:
+5. The public Supabase URL and publishable key are built into the Vault client, so the connected app can open on Vercel without project environment variables. To target a different Supabase project, set these browser-safe variables in Vercel and redeploy:
 
    ```text
    VITE_SUPABASE_URL=https://vufyyfnityeysecbmgfr.supabase.co
@@ -32,7 +34,7 @@ The Vault uses Supabase accounts and database records only. `/vault/app/admin` i
 
    Never put a secret or service-role key in a `VITE_` variable or in client code.
 
-5. Sign in as admin at `/vault/app`, open **Profile → Open box admin** or visit `/vault/app/admin`, choose a capacity and number of boxes, then generate and print the labels. Each printed QR opens `/vault/app/connect?box=<one-time token>`. Attach each label to one physical box. Unused labels can be reprinted or disabled from the admin inventory. Claimed boxes remain visible in inventory, but their tokens are no longer returned to the browser.
+6. Sign in as admin at `/vault/app`, open **Profile → Open box admin** or visit `/vault/app/admin`, choose a capacity and number of boxes, then generate and print the labels. Each printed QR opens `/vault/app/connect?box=<one-time token>`. Attach each label to one physical box. Unused labels can be reprinted or disabled from the admin inventory. Claimed boxes remain visible in inventory, but their tokens are no longer returned to the browser.
 
 ## Required live acceptance check
 
